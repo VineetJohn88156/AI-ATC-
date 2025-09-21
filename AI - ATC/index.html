@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI - ATC - Animal Type Classification</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        :root {
+            --primary: #1a4720;
+            --primary-dark: #0f2d13;
+            --secondary: #4caf50;
+            --accent: #ffc107;
+            --accent-dark: #ff9800;
+            --light: #f8f9fa;
+            --dark: #212121;
+            --text: #333;
+            --card-bg: #ffffff;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --error: #f44336;
+            --gradient-primary: linear-gradient(135deg, var(--primary), var(--secondary));
+            --gradient-accent: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Decorative elements */
+        .decorative-top {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: var(--gradient-primary);
+            border-radius: 0 0 0 100px;
+            opacity: 0.8;
+            z-index: 0;
+        }
+        
+        .decorative-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 150px;
+            height: 150px;
+            background: var(--gradient-accent);
+            border-radius: 0 100px 0 0;
+            opacity: 0.7;
+            z-index: 0;
+        }
+        
+        header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--primary);
+        }
+        
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .logo-text h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            line-height: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .logo-text span {
+            font-size: 1rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            position: relative;
+            z-index: 1;
+            padding: 30px;
+        }
+        
+        .camera-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .camera-container, .upload-container {
+            flex: 1;
+            min-width: 320px;
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .camera-container:hover, .upload-container:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .section-title {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--secondary);
+            font-weight: 600;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--secondary);
+        }
+        
+        #camera {
+            width: 100%;
+            height: 320px;
+            background: #e8f5e9;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.1rem;
+            overflow: hidden;
+            position: relative;
+            border: 2px dashed var(--secondary);
+        }
+        
+        #camera::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50,0 L50,100 M0,50 L100,50' stroke='%234caf50' stroke-width='0.5' stroke-dasharray='5,5'/%3E%3C/svg%3E");
+            opacity: 0.3;
+        }
+        
+        #camera video, #camera canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+        }
+        
+        .btn {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn i {
+            font-size: 1.2rem;
+        }
+        
+        .btn-secondary {
+            background: var(--gradient-accent);
+            color: var(--dark);
+        }
+        
+        .btn-disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .btn-disabled:hover {
+            transform: none;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        #uploadArea {
+            border: 3px dashed var(--secondary);
+            border-radius: var(--border-radius);
+            height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: #f1f8e9;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #uploadArea::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50,0 L50,100 M0,50 L100,50' stroke='%234caf50' stroke-width='0.5' stroke-dasharray='5,5'/%3E%3C/svg%3E");
+            opacity: 0.2;
+        }
+        
+        #uploadArea:hover {
+            background: rgba(107, 189, 70, 0.1);
+            border-color: var(--primary);
+        }
+        
+        #uploadArea i {
+            font-size: 3.5rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            z-index: 1;
+        }
+        
+        #uploadArea p {
+            z-index: 1;
+            font-weight: 500;
+            color: var(--primary);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .results-section {
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .results-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .result-image {
+            flex: 1;
+            min-width: 320px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            position: relative;
+        }
+        
+        .result-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 1;
+        }
+        
+        .result-image:hover::before {
+            opacity: 0.1;
+        }
+        
+        .result-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .result-image:hover img {
+            transform: scale(1.03);
+        }
+        
+        .result-data {
+            flex: 2;
+            min-width: 320px;
+        }
+        
+        .result-data h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .parameter {
+            margin-bottom: 20px;
+            background: white;
+            padding: 18px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .parameter:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .parameter-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .parameter-value {
+            display: flex;
+            align-items: center;
+        }
+        
+        .value-bar {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            flex-grow: 1;
+            margin-right: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .value-fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            width: 0;
+            transition: width 1.5s ease-out;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+        
+        .score-container {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-top: 30px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .score-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+        }
+        
+        .score-value {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        .score-label {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+            position: relative;
+        }
+        
+        .score-container p {
+            position: relative;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .bpa-integration {
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .bpa-btn {
+            background: var(--gradient-accent);
+            color: var(--dark);
+            font-size: 1.2rem;
+            padding: 18px 35px;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+        
+        .bpa-btn:hover {
+            background: linear-gradient(135deg, var(--accent-dark), #f57c00);
+        }
+        
+        /* Loading animation */
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: var(--dark);
+            color: white;
+            border-radius: 50px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(100px);
+            transition: var(--transition);
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .toast i {
+            color: var(--accent);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 992px) {
+            .camera-container, .upload-container {
+                min-width: 100%;
+            }
+            
+            .result-image, .result-data {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .btn-container {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .logo-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo-text {
+                align-items: center;
+            }
+        }
+        
+        /* Animation classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="decorative-top"></div>
+        <div class="decorative-bottom"></div>
+        
+        <header>
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>AI - ATC</h1>
+                    <span>ANIMAL TYPE CLASSIFICATION SYSTEM</span>
+                </div>
+            </div>
+            <p>Advanced AI-powered classification for the Rashtriya Gokul Mission - Enhancing livestock evaluation through technology</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="camera-section">
+                <div class="camera-container fade-in">
+                    <h2 class="section-title"><i class="fas fa-camera"></i> Capture Animal Image</h2>
+                    <div id="camera">
+                        <span><i class="fas fa-camera me-2"></i> Camera feed will appear here</span>
+                    </div>
+                    <div class="btn-container">
+                        <button id="startCamera" class="btn"><i class="fas fa-video"></i> Start Camera</button>
+                        <button id="capture" class="btn btn-disabled" disabled><i class="fas fa-camera-retro"></i> Capture Image</button>
+                    </div>
+                </div>
+                
+                <div class="upload-container fade-in">
+                    <h2 class="section-title"><i class="fas fa-cloud-upload-alt"></i> Upload Animal Image</h2>
+                    <div id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click here or drag & drop to upload image</p>
+                        <input type="file" id="fileInput" accept="image/*">
+                    </div>
+                    <div class="btn-container">
+                        <button id="analyzeBtn" class="btn btn-disabled" disabled><i class="fas fa-brain"></i> Analyze Image</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="results-section fade-in">
+                <h2 class="section-title"><i class="fas fa-chart-line"></i> Analysis Results</h2>
+                <div class="results-content">
+                    <div class="result-image">
+                        <img id="previewImage" src="https://images.unsplash.com/photo-1545468258-3455ca0b5c1d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=700&q=80" alt="Animal preview">
+                    </div>
+                    
+                    <div class="result-data">
+                        <h3><i class="fas fa-ruler-combined"></i> Extracted Parameters</h3>
+                        
+                        <div class="parameter">
+                            <span class="parameter-label"><i class="fas fa-arrows-alt-v"></i> Height at Withers</span>
+                            <div class="parameter-value">
+                                <div class="value-bar">
+                                    <div class="value-fill" data-width="87"></div>
+                                </div>
+                                <span>137 cm</span>
+                            </div>
+                        </div>
+                        
+                        <div class="parameter">
+                            <span class="parameter-label"><i class="fas fa-ruler-horizontal"></i> Body Length</span>
+                            <div class="parameter-value">
+                                <div class="value-bar">
+                                    <div class="value-fill" data-width="92"></div>
+                                </div>
+                                <span>155 cm</span>
+                            </div>
+                        </div>
+                        
+                        <div class="parameter">
+                            <span class="parameter-label"><i class="fas fa-arrows-alt-h"></i> Chest Width</span>
+                            <div class="parameter-value">
+                                <div class="value-bar">
+                                    <div class="value-fill" data-width="78"></div>
+                                </div>
+                                <span>45 cm</span>
+                            </div>
+                        </div>
+                        
+                        <div class="parameter">
+                            <span class="parameter-label"><i class="fas fa-angle-double-down"></i> Rump Angle</span>
+                            <div class="parameter-value">
+                                <div class="value-bar">
+                                    <div class="value-fill" data-width="85"></div>
+                                </div>
+                                <span>34°</span>
+                            </div>
+                        </div>
+                        
+                        <div class="parameter">
+                            <span class="parameter-label"><i class="fas fa-tint"></i> Udder Depth</span>
+                            <div class="parameter-value">
+                                <div class="value-bar">
+                                    <div class="value-fill" data-width="82"></div>
+                                </div>
+                                <span>28 cm</span>
+                            </div>
+                        </div>
+                        
+                        <div class="score-container">
+                            <div class="score-label">Overall ATC Score</div>
+                            <div class="score-value">89/100</div>
+                            <p>This animal is classified as EXCELLENT for breeding purposes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bpa-integration fade-in">
+                <h2 class="section-title"><i class="fas fa-mobile-alt"></i> Bharat Pashudhan App Integration</h2>
+                <p>Save the analysis results directly to the official app database with one click</p>
+                <button class="btn bpa-btn"><i class="fas fa-save"></i> Save to Bharat Pashudhan App</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Operation completed successfully</span>
+    </div>
+
+    <script>
+        // DOM Elements
+        const startCameraBtn = document.getElementById('startCamera');
+        const captureBtn = document.getElementById('capture');
+        const cameraDiv = document.getElementById('camera');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewImage = document.getElementById('previewImage');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        
+        let stream = null;
+        let cameraActive = false;
+        
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            
+            // Change icon based on type
+            const icon = toast.querySelector('i');
+            if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle';
+                toast.style.background = 'var(--error)';
+            } else if (type === 'warning') {
+                icon.className = 'fas fa-exclamation-triangle';
+                toast.style.background = 'var(--warning)';
+            } else {
+                icon.className = 'fas fa-check-circle';
+                toast.style.background = 'var(--success)';
+            }
+            
+            toast.classList.add('show');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Camera functionality
+        startCameraBtn.addEventListener('click', async () => {
+            try {
+                showToast("Initializing camera...", 'warning');
+                startCameraBtn.innerHTML = '<span class="loader"></span> Initializing...';
+                startCameraBtn.disabled = true;
+                
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 } 
+                    }, 
+                    audio: false 
+                });
+                
+                const video = document.createElement('video');
+                video.srcObject = stream;
+                video.play();
+                cameraDiv.innerHTML = '';
+                cameraDiv.appendChild(video);
+                
+                captureBtn.disabled = false;
+                captureBtn.classList.remove('btn-disabled');
+                cameraActive = true;
+                
+                startCameraBtn.innerHTML = '<i class="fas fa-video"></i> Camera Active';
+                showToast("Camera activated successfully");
+                
+                // Add camera indicator
+                const indicator = document.createElement('div');
+                indicator.style.position = 'absolute';
+                indicator.style.top = '10px';
+                indicator.style.right = '10px';
+                indicator.style.background = 'var(--error)';
+                indicator.style.width = '12px';
+                indicator.style.height = '12px';
+                indicator.style.borderRadius = '50%';
+                indicator.style.animation = 'pulse 2s infinite';
+                cameraDiv.appendChild(indicator);
+                
+            } catch (err) {
+                console.error('Error accessing camera:', err);
+                showToast('Error accessing camera: ' + err.message, 'error');
+                
+                // Fallback to static image for demonstration
+                cameraDiv.innerHTML = '<img src="https://images.unsplash.com/photo-1545468258-3455ca0b5c1d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=700&q=80" alt="Camera feed">';
+                captureBtn.disabled = false;
+                captureBtn.classList.remove('btn-disabled');
+                startCameraBtn.innerHTML = '<i class="fas fa-video"></i> Start Camera';
+                startCameraBtn.disabled = false;
+                
+                showToast("Demo mode activated with sample image", 'warning');
+            }
+        });
+        
+        captureBtn.addEventListener('click', () => {
+            if (cameraActive && stream) {
+                const video = cameraDiv.querySelector('video');
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Stop the camera stream
+                stream.getTracks().forEach(track => track.stop());
+                cameraActive = false;
+                
+                // Show the captured image
+                previewImage.src = canvas.toDataURL('image/png');
+                
+                // Enable analyze button
+                analyzeBtn.disabled = false;
+                analyzeBtn.classList.remove('btn-disabled');
+                
+                startCameraBtn.innerHTML = '<i class="fas fa-video"></i> Start Camera';
+                startCameraBtn.disabled = false;
+                
+                showToast("Image captured successfully");
+            } else {
+                // For demo purposes when camera isn't available
+                analyzeBtn.disabled = false;
+                analyzeBtn.classList.remove('btn-disabled');
+                showToast("Image ready for analysis");
+            }
+        });
+        
+        // Upload functionality
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                
+                // Check if file is an image
+                if (!file.type.match('image.*')) {
+                    showToast("Please select an image file", 'error');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    previewImage.src = event.target.result;
+                    analyzeBtn.disabled = false;
+                    analyzeBtn.classList.remove('btn-disabled');
+                    showToast("Image uploaded successfully");
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Drag and drop for upload
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = 'rgba(107, 189, 70, 0.1)';
+            uploadArea.style.borderColor = 'var(--primary)';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.background = '#f1f8e9';
+            uploadArea.style.borderColor = 'var(--secondary)';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = '#f1f8e9';
+            uploadArea.style.borderColor = 'var(--secondary)';
+            
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                const file = e.dataTransfer.files[0];
+                
+                // Check if file is an image
+                if (!file.type.match('image.*')) {
+                    showToast("Please drop an image file", 'error');
+                    return;
+                }
+                
+                fileInput.files = e.dataTransfer.files;
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    previewImage.src = event.target.result;
+                    analyzeBtn.disabled = false;
+                    analyzeBtn.classList.remove('btn-disabled');
+                    showToast("Image uploaded successfully");
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Analyze button
+        analyzeBtn.addEventListener('click', () => {
+            // Simulate analysis process
+            analyzeBtn.innerHTML = '<span class="loader"></span> Analyzing...';
+            analyzeBtn.disabled = true;
+            
+            // Show loading state on parameters
+            document.querySelectorAll('.value-fill').forEach(fill => {
+                fill.style.width = '0%';
+            });
+            
+            setTimeout(() => {
+                analyzeBtn.innerHTML = '<i class="fas fa-brain"></i> Analyze Image';
+                analyzeBtn.disabled = false;
+                
+                // Show results with animation
+                document.querySelectorAll('.value-fill').forEach((fill, index) => {
+                    const targetWidth = fill.getAttribute('data-width') + '%';
+                    
+                    setTimeout(() => {
+                        fill.style.width = targetWidth;
+                    }, 300 * (index + 1));
+                });
+                
+                // Animate score display
+                const scoreValue = document.querySelector('.score-value');
+                scoreValue.textContent = '0/100';
+                
+                let score = 0;
+                const interval = setInterval(() => {
+                    score += 1;
+                    scoreValue.textContent = score + '/100';
+                    
+                    if (score >= 89) {
+                        clearInterval(interval);
+                        showToast("Analysis completed successfully");
+                    }
+                }, 20);
+            }, 2500);
+        });
+        
+        // Initialize with fade-in animations
+        document.querySelectorAll('.fade-in').forEach((element, index) => {
+            element.style.animationDelay = `${index * 0.2}s`;
+        });
+        
+        // Add interactive effects to buttons
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('mousedown', () => {
+                btn.style.transform = 'scale(0.98)';
+            });
+            
+            btn.addEventListener('mouseup', () => {
+                btn.style.transform = '';
+            });
+            
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = '';
+            });
+        });
+    </script>
+</body>
+</html>
